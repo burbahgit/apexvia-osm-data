@@ -12,7 +12,7 @@ Apexvia Android app, published here as required by the Open Database License.
 |---|---|
 | `assets/poi/tr-poi.json` | The dataset: 36,572 places (11,949 fuel stations, 10,909 places to stay, 13,714 cafés) |
 | `scripts/build-poi-dataset.mjs` | The script that produces the dataset |
-| `assets/roads/tr-roads.json` | Road grid: 1,709,887 cells of about 250 m with road class and poor surface, 133,346 built-up cells, 37,596 coastal cells (within 1 km of the sea) and 237 mountain passes (missing pass elevations filled from SRTM, public domain, NASA/USGS) (OSM data as of 2026-11-24T21:21:23Z) |
+| `assets/roads/tr-roads.json` | Road grid: 1,709,887 cells of about 250 m with road class and poor surface, 133,346 built-up cells, 37,596 coastal cells (within 1 km of the sea) and 249 mountain passes (missing pass elevations filled from SRTM, public domain, NASA/USGS) (OSM data as of 2026-11-24T21:21:23Z) |
 | `scripts/roads/build_road_grid.py` | The script that produces the road grid |
 | `assets/roads/tr-border.json` | Turkey's border including territorial waters (OSM relation 174737), simplified to about 100 m; the app checks that a route does not cross into another country |
 | `scripts/roads/build_border.py` | The script that produces the border file |
@@ -130,7 +130,7 @@ içinde gelen verinin birebir aynısıdır ve Açık Veritabanı Lisansı (ODbL)
   10.909 konaklama, 13.714 kafe).
 - `scripts/build-poi-dataset.mjs`: dosyayı üreten betik.
 - `assets/roads/tr-roads.json`: yol ızgarası. Yaklaşık 250 m'lik 1.709.887 hücrede yol sınıfı ve
-  kötü yüzey, 133.346 yerleşim hücresi, 37.596 sahil hücresi (denize 1 km içinde), ayrıca 237 dağ geçidi (OSM'de yüksekliği olmayan geçitlere SRTM yüksekliği; kamu malı, NASA/USGS) (OpenStreetMap
+  kötü yüzey, 133.346 yerleşim hücresi, 37.596 sahil hücresi (denize 1 km içinde), ayrıca 249 dağ geçidi (OSM'de yüksekliği olmayan geçitlere SRTM yüksekliği; kamu malı, NASA/USGS) (OpenStreetMap
   verisinin tarihi: 2026-11-24T21:21:23Z).
 - `scripts/roads/build_road_grid.py`: ızgarayı üreten betik.
 - `assets/roads/tr-border.json`: Türkiye sınırı, karasuları dahil (OSM ilişkisi 174737), ~100 m'ye sadeleştirilmiş; uygulama

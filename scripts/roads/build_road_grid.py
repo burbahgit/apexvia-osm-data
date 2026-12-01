@@ -33,6 +33,12 @@ sürücüye tanıdık gelmeyeceği için alınmaz (Burak, 30 Ekim 2026).
 `coast` (T-316 U-3, Burak 11 Kasım 2026): sahil hücreleri, `urban` ile aynı değersiz satır düzeninde. Kıyı çizgisine
 (`natural=coastline`, yalnız deniz; göller K-5 gereği v1'de yok) `COAST_METERS` içinde olan VE sınıflı yol geçen hücreler.
 Sahil Yolları tarzının kıyı payı bundan okunur (`osm_sinyaller.py` prototipiyle aynı kural, §2.3).
+
+Boyun geçitleri (T-360, Burak 1 Aralık 2026): bilinen bazı geçitler OSM'de yol düğümünde `mountain_pass=yes` değil, yolun
+yanında `natural=saddle` olarak işaretli (Kargasekmez Geçidi, D750'ye 69 m). Adlı `saddle` düğümü tünel olmayan sınıflı
+yola `SADDLE_ROAD_METERS` içindeyse geçit listesine girer; konumu yolun en yakın noktasına taşınır (uygulamadaki rota
+üstü eşikleri yol düğümündeki geçitle aynı çalışsın), yüksekliği düğümün `ele`'si ya da SRTM. Patika (`track`) ve konut
+sokağı sayılmaz; `SADDLE_DUPLICATE_METERS` içinde zaten bir `mountain_pass` varsa aynı geçittir, eklenmez.
 """
 import base64
 import hashlib
@@ -82,7 +88,18 @@ MIN_COAST_CELLS = 20_000
 TUNNEL_MIN_METERS = 300
 MIN_TUNNELS = 50
 COAST_METERS = 1000
+# T-360: adlı `natural=saddle` düğümü bu mesafede sınıflı (tünel olmayan) yol varsa geçit sayılır.
+# 150 m ile iki sırt ("… Sırtı", yola 122–125 m) giriyordu; gerçek geçitlerin en uzağı Kargasekmez, 66 m (1 Aralık 2026).
+SADDLE_ROAD_METERS = 100
+SADDLE_DUPLICATE_METERS = 1000
+SADDLE_BUCKET = 0.01
+# CR-1: uzun yol parçasında kovaya bu aralıkla sorulur (kova 0,01° ≈ 850–1100 m; komşularla birlikte 1 km pencere).
+SADDLE_SEGMENT_STEP_METERS = 500
 TOWN_PLACES = {'city', 'town'}
+BORDER = ROOT / 'assets/roads/tr-border.json'
+# T-361 (Burak, 1 Aralık 2026: "Türkiye'de Arapça ad istemiyorum"): yer adı ülkenin dilinde. Geçit ya da boyun adı tür adıysa
+# (ad değil) alınmaz; "X Pass" Türkçe "X Geçidi" olur.
+GENERIC_PASS_NAMES = {'dağ geçidi', 'geçit', 'geçidi', 'boğaz', 'pass', 'mountain pass', 'saddle'}
 
 
 def download_pbf() -> Path:
@@ -129,6 +146,19 @@ def haversine(a: tuple[float, float], b: tuple[float, float]) -> float:
     return 2 * 6371000 * math.asin(math.sqrt(h))
 
 
+def point_to_segment(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> tuple[float, tuple[float, float]]:
+    """T-360: noktanın [a, b] parçasına uzaklığı (m) ve parçadaki en yakın nokta; yerel eşdikdörtgen izdüşüm."""
+    kx = 111320.0 * math.cos(math.radians(p[0]))
+    ky = 110540.0
+    ax, ay = (a[1] - p[1]) * kx, (a[0] - p[0]) * ky
+    bx, by = (b[1] - p[1]) * kx, (b[0] - p[0]) * ky
+    dx, dy = bx - ax, by - ay
+    length2 = dx * dx + dy * dy
+    t = 0.0 if length2 == 0 else max(0.0, min(1.0, -(ax * dx + ay * dy) / length2))
+    x, y = ax + t * dx, ay + t * dy
+    return math.hypot(x, y), (p[0] + y / ky, p[1] + x / kx)
+
+
 def cells_along(points, add) -> None:
     for (a_lat, a_lon), (b_lat, b_lon) in zip(points, points[1:]):
         # Hücre boyunun yarısından sık örneklenir, çapraz geçişte hücre atlanmaz.
@@ -140,8 +170,18 @@ def cells_along(points, add) -> None:
 
 
 class Collector(osmium.SimpleHandler):
-    def __init__(self):
+    def __init__(self, saddles: list[list] | None = None):
         super().__init__()
+        # T-360: boyun adayları kova kova (her aday kendi kovasına ve 8 komşusuna yazılır; yol noktası tek aramayla bulur).
+        self.saddles = saddles or []
+        self.saddle_buckets: dict[tuple[int, int], list[int]] = {}
+        for index, (la, lo, *_rest) in enumerate(self.saddles):
+            bi, bj = math.floor(la / SADDLE_BUCKET), math.floor(lo / SADDLE_BUCKET)
+            for i in (-1, 0, 1):
+                for j in (-1, 0, 1):
+                    self.saddle_buckets.setdefault((bi + i, bj + j), []).append(index)
+        # İndeks → (mesafe m, yol üstü nokta, yol sınıfı).
+        self.saddle_best: dict[int, tuple[float, tuple[float, float], str]] = {}
         self.cells: dict[tuple[int, int], int] = {}
         # T-167: hücrede kötü etiketli yolların sınıf bitleri; bit 5 `final_cells`te en yüksek sınıfa göre konur.
         self.bad_classes: dict[tuple[int, int], int] = {}
@@ -180,11 +220,31 @@ class Collector(osmium.SimpleHandler):
         self.ways += 1
         if w.tags.get('tunnel') == 'yes' and len(points) >= 2:
             self.tunnel_ways.append((w.nodes[0].ref, w.nodes[-1].ref, points))
+        elif self.saddle_buckets:
+            self.match_saddles(points, highway)
         cells = self.cells
         cells_along(points, lambda key: cells.__setitem__(key, cells.get(key, 0) | value))
         if bad:
             bad_classes = self.bad_classes
             cells_along(points, lambda key: bad_classes.__setitem__(key, bad_classes.get(key, 0) | value))
+
+    def match_saddles(self, points: list[tuple[float, float]], highway: str) -> None:
+        # CR-1: parça parça bakılır; uzun düz parçada (uçları kovadan > 1 km) ara noktalar da kovaya sorulur, yoksa ortasının
+        # 40 m yanındaki boyun hiç ölçülmezdi.
+        buckets = self.saddle_buckets
+        for a, b in zip(points, points[1:]):
+            steps = max(1, int(haversine(a, b) / SADDLE_SEGMENT_STEP_METERS))
+            hits: set[int] = set()
+            for i in range(steps + 1):
+                t = i / steps
+                la, lo = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+                hits.update(buckets.get((math.floor(la / SADDLE_BUCKET), math.floor(lo / SADDLE_BUCKET)), ()))
+            for index in hits:
+                saddle = (self.saddles[index][0], self.saddles[index][1])
+                distance, snapped = point_to_segment(saddle, a, b)
+                best = self.saddle_best.get(index)
+                if best is None or distance < best[0]:
+                    self.saddle_best[index] = (distance, snapped, highway)
 
     def finish_tunnels(self) -> None:
         """CR-1: uç düğümü ortak tünel parçaları tek tünel sayılır; 300 m sınırı toplam uzunluğa uygulanır, parçalar ayrı çizgi kalır."""
@@ -283,6 +343,17 @@ def _ele(value: str | None) -> float | None:
     return round(number) if 0 < number < 9000 else None
 
 
+def pass_name(tags) -> str | None:
+    """T-360/T-361: geçit adı Türkçe (`name:tr` önce); tür adı ya da İngilizce yer adı ("The Nek") `None`."""
+    name = (tags.get('name:tr') or tags.get('name') or '').strip()
+    if not name or name.casefold() in GENERIC_PASS_NAMES or name.startswith('The '):
+        return None
+    for suffix in (' pass', '-pass'):  # CR-1: büyük/küçük harf duyarsız ('Velibaba pass' de)
+        if name.casefold().endswith(suffix):
+            return name[: -len(suffix)] + ' Geçidi'
+    return name
+
+
 def mountain_passes(pbf: Path) -> list[list]:
     # T-312: [enlem, boylam, yükseklik|None, ad|None]. Süzme C++ tarafında: yalnız `mountain_pass` etiketli noktalar.
     processor = osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(
@@ -293,10 +364,40 @@ def mountain_passes(pbf: Path) -> list[list]:
         if node.tags.get('mountain_pass') != 'yes' or not node.location.valid():
             continue
         key = (round(node.location.lat, 5), round(node.location.lon, 5))
-        found[key] = [key[0], key[1], _ele(node.tags.get('ele')), node.tags.get('name') or None]
-    passes = [found[key] for key in sorted(found)]
-    fill_missing_elevation(passes)
-    return passes
+        found[key] = [key[0], key[1], _ele(node.tags.get('ele')), pass_name(node.tags)]
+    return [found[key] for key in sorted(found)]
+
+
+def saddles(pbf: Path) -> list[list]:
+    """T-360: adlı `natural=saddle` düğümleri, [enlem, boylam, yükseklik|None, ad]."""
+    processor = osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.KeyFilter('natural'))
+    out = []
+    for node in processor:
+        if node.tags.get('natural') != 'saddle' or not node.location.valid():
+            continue
+        name = pass_name(node.tags)
+        if name:
+            out.append([node.location.lat, node.location.lon, _ele(node.tags.get('ele')), name])
+    return out
+
+
+def merge_saddles(passes: list[list], candidates: list[list], best: dict) -> list[list]:
+    """T-360: yola yakın, mevcut geçitle çakışmayan boyunları geçit listesine ekler; eklenen ve elenenleri yazar."""
+    added = []
+    for index, (la, lo, ele, name) in enumerate(candidates):
+        match = best.get(index)
+        if match is None or match[0] > SADDLE_ROAD_METERS:
+            continue
+        # CR-1: eklenen boyunlarla da karşılaştırılır (aynı geçidin iki saddle düğümü iki geçit olmasın).
+        if any(haversine((la, lo), (p[0], p[1])) <= SADDLE_DUPLICATE_METERS for p in passes + added):
+            print(f'  Boyun zaten geçit: {name}')
+            continue
+        snapped = match[1]
+        entry = [round(snapped[0], 5), round(snapped[1], 5), ele, name]
+        added.append(entry)
+        print(f'  Boyun eklendi: {name} ({la:.5f}, {lo:.5f}) yola {match[0]:.0f} m, {match[2]}, ele {ele}')
+    print(f'Boyun: {len(candidates)} adlı aday, {len(added)} geçit olarak eklendi')
+    return sorted(passes + added, key=lambda p: (p[0], p[1]))
 
 
 SRTM = ROOT / '.cache/graphhopper/srtm'
@@ -352,15 +453,33 @@ def fill_missing_elevation(passes: list[list]) -> None:
     print(f'Geçit yüksekliği: {filled} geçide SRTM, {missing} geçit yüksekliksiz')
 
 
+def inside_rings(point: tuple[float, float], rings: list[list[list[float]]]) -> bool:
+    """Çift-tek kuralı; halkalar [enlem, boylam] noktaları."""
+    la, lo = point
+    inside = False
+    for ring in rings:
+        for (a_la, a_lo), (b_la, b_lo) in zip(ring, ring[1:] + ring[:1]):
+            if (a_la > la) != (b_la > la) and lo < a_lo + (la - a_la) * (b_lo - a_lo) / (b_la - a_la):
+                inside = not inside
+    return inside
+
+
 def towns(pbf: Path) -> list[list]:
     # Süzme C++ tarafında: Python'a yalnız `place` etiketli noktalar gelir.
     processor = osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(osmium.filter.KeyFilter('place'))
     found = {
-        (round(node.location.lat, 4), round(node.location.lon, 4), node.tags.get('name').strip())
+        (round(node.location.lat, 4), round(node.location.lon, 4), (node.tags.get('name:tr') or node.tags.get('name')).strip())
         for node in processor
-        if node.tags.get('place') in TOWN_PLACES and node.tags.get('name') and node.location.valid()
+        if node.tags.get('place') in TOWN_PLACES and (node.tags.get('name:tr') or node.tags.get('name')) and node.location.valid()
     }
-    return [list(town) for town in sorted(found)]
+    # T-361: Geofabrik özeti sınırın biraz ötesini de içerir (Kessab, `كسب`); ad olacak yerleşim yalnız ülke içinden.
+    # Sınır `build_border.py`'nin önceki çıktısından (sınır nadiren değişir; o betik bu betikten sonra koşar).
+    border = json.loads(BORDER.read_text(encoding='utf-8'))
+    kept = [town for town in sorted(found) if inside_rings((town[0], town[1]), border['outer'])
+            and not inside_rings((town[0], town[1]), border.get('inner', []))]
+    for town in sorted(set(found) - set(kept)):
+        print(f'  Ülke dışı kasaba atıldı: {town[2]}')
+    return [list(town) for town in kept]
 
 
 def encode_polyline(points: list[tuple[float, float]]) -> str:
@@ -427,6 +546,8 @@ def encode(cells: dict[tuple[int, int], int]) -> bytes:
 
 
 def main() -> None:
+    # Windows konsolu (cp1254) Arapça/Yunanca adı yazamıyor; ad kaçışlı yazılır, betik düşmez.
+    sys.stdout.reconfigure(errors='backslashreplace')
     started = time.time()
     pbf = download_pbf()
     base = osm_base(pbf)
@@ -436,12 +557,14 @@ def main() -> None:
         if previous and base < previous:
             sys.exit(f'Kaynak veri eski ({base}); mevcut dosya {previous}. Dosya değiştirilmedi.')
 
-    collector = Collector()
+    saddle_candidates = saddles(pbf)
+    collector = Collector(saddle_candidates)
     collector.apply_file(str(pbf), locations=True, idx='sparse_mem_array')
     collector.finish_tunnels()
     urban_cells = collector.urban_cells()
     coast_cells = collector.coast_cells()
-    passes = mountain_passes(pbf)
+    passes = merge_saddles(mountain_passes(pbf), saddle_candidates, collector.saddle_best)
+    fill_missing_elevation(passes)
     town_list = towns(pbf)
     if (len(collector.cells) < MIN_CELLS or len(passes) < MIN_PASSES or len(town_list) < MIN_TOWNS
             or len(coast_cells) < MIN_COAST_CELLS or len(collector.tunnels) < MIN_TUNNELS):
