@@ -1,0 +1,204 @@
+{
+ "_note": "T-329 / T-309: Burak tarafından onaylı sürücü noktaları (8 Aralık 2026). Konum, tür ve yükseklik OpenStreetMap'ten (© OpenStreetMap katkıcıları, ODbL); seçim elle. Herkese açık kopya: apexvia-osm-data.",
+ "generatedAt": "2026-12-08",
+ "points": [
+  {
+   "id": "node-8714571234",
+   "name": "Kargasekmez",
+   "kind": "riderRoad",
+   "lat": 40.42837,
+   "lon": 32.66641,
+   "elevationMeters": 1135,
+   "osm": "node/8714571234",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-946522005",
+   "name": "Çubukbeli Geçidi",
+   "kind": "pass",
+   "lat": 40.23881,
+   "lon": 33.10776,
+   "elevationMeters": 1166,
+   "osm": "node/946522005",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-946522003",
+   "name": "Bulduk Geçidi",
+   "kind": "pass",
+   "lat": 40.56081,
+   "lon": 33.20032,
+   "elevationMeters": 1406,
+   "osm": "node/946522003",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-779109568",
+   "name": "Ortabeli Geçidi",
+   "kind": "pass",
+   "lat": 40.65996,
+   "lon": 33.0548,
+   "elevationMeters": 1350,
+   "osm": "node/779109568",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-779109767",
+   "name": "Saçakbeli Geçidi",
+   "kind": "pass",
+   "lat": 40.6981,
+   "lon": 33.01298,
+   "elevationMeters": 1487,
+   "osm": "node/779109767",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-912329832",
+   "name": "Azaphane Geçidi",
+   "kind": "pass",
+   "lat": 40.60884,
+   "lon": 32.53064,
+   "elevationMeters": 1398,
+   "osm": "node/912329832",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-2555813348",
+   "name": "Karagöl",
+   "kind": "lake",
+   "lat": 40.41334,
+   "lon": 32.91276,
+   "elevationMeters": null,
+   "osm": "node/2555813348",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "way-819107540",
+   "name": "Sorgun Göleti Tabiat Parkı",
+   "kind": "lake",
+   "lat": 40.33508,
+   "lon": 32.21576,
+   "elevationMeters": null,
+   "osm": "way/819107540",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "way-126608133",
+   "name": "Soğuksu Millî Parkı",
+   "kind": "forestPark",
+   "lat": 40.45944,
+   "lon": 32.6146,
+   "elevationMeters": null,
+   "osm": "way/126608133",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "way-1272356904",
+   "name": "Çamkoru Tabiat Parkı",
+   "kind": "lake",
+   "lat": 40.58477,
+   "lon": 32.50336,
+   "elevationMeters": null,
+   "osm": "way/1272356904",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "way-729243281",
+   "name": "Eymir Gölü",
+   "kind": "lake",
+   "lat": 39.82408,
+   "lon": 32.82598,
+   "elevationMeters": null,
+   "osm": "way/729243281",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "way-292516468",
+   "name": "Mogan Parkı",
+   "kind": "lake",
+   "lat": 39.7719,
+   "lon": 32.78325,
+   "elevationMeters": null,
+   "osm": "way/292516468",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "way-884114721",
+   "name": "Aluçdağı Piknik Alanı",
+   "kind": "rest",
+   "lat": 40.49519,
+   "lon": 32.54975,
+   "elevationMeters": null,
+   "osm": "way/884114721",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-667329176",
+   "name": "Işık Dağı",
+   "kind": "viewpoint",
+   "lat": 40.665,
+   "lon": 32.76743,
+   "elevationMeters": 2024,
+   "osm": "node/667329176",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "way-1052186961",
+   "name": "Çubuk 1 Barajı Manzara Tepesi",
+   "kind": "viewpoint",
+   "lat": 40.00484,
+   "lon": 32.9299,
+   "elevationMeters": null,
+   "osm": "way/1052186961",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-10778085827",
+   "name": "Elmadağ Kayak Merkezi",
+   "kind": "viewpoint",
+   "lat": 39.80629,
+   "lon": 32.96436,
+   "elevationMeters": null,
+   "osm": "node/10778085827",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-2523560546",
+   "name": "Beynam",
+   "kind": "forestPark",
+   "lat": 39.68836,
+   "lon": 32.89619,
+   "elevationMeters": null,
+   "osm": "node/2523560546",
+   "country": "TR",
+   "verified": "2026-12-08"
+  },
+  {
+   "id": "node-206150499",
+   "name": "Beypazarı",
+   "kind": "town",
+   "lat": 40.16565,
+   "lon": 31.92046,
+   "elevationMeters": null,
+   "osm": "node/206150499",
+   "country": "TR",
+   "verified": "2026-12-08"
+  }
+ ]
+}

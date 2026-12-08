@@ -16,6 +16,7 @@ Apexvia Android app, published here as required by the Open Database License.
 | `scripts/roads/build_road_grid.py` | The script that produces the road grid |
 | `assets/roads/tr-border.json` | Turkey's border including territorial waters (OSM relation 174737), simplified to about 100 m; the app checks that a route does not cross into another country |
 | `scripts/roads/build_border.py` | The script that produces the border file |
+| `assets/rider/tr-rider-points.json` | Rider points: places motorcyclists know (must-ride roads, passes, lakes, parks, viewpoints), chosen by hand; position, type and elevation from OSM, each linked to its OSM element |
 | `LICENSE-DATA.md` | Data licence (ODbL 1.0) |
 | `LICENSE` | Script licence (MIT) |
 
@@ -136,6 +137,8 @@ içinde gelen verinin birebir aynısıdır ve Açık Veritabanı Lisansı (ODbL)
 - `assets/roads/tr-border.json`: Türkiye sınırı, karasuları dahil (OSM ilişkisi 174737), ~100 m'ye sadeleştirilmiş; uygulama
   rotanın başka bir ülkeye geçmediğini buradan denetler.
 - `scripts/roads/build_border.py`: sınır dosyasını üreten betik.
+- `assets/rider/tr-rider-points.json`: sürücü noktaları, motorcuların bildiği yerler (motorcu yolu, geçit, göl, park, manzara); elle seçilir,
+  konum, tür ve yükseklik OSM'den, her biri OSM öğesine bağlı.
 - `LICENSE-DATA.md`: veri lisansı (ODbL 1.0). `LICENSE`: betik lisansı (MIT).
 - Üretim zamanı: 2026-11-25T09:26:47.023Z. OpenStreetMap verisinin tarihi: 2026-11-25T09:22:51Z.
 
