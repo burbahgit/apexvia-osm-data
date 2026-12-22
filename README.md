@@ -10,9 +10,9 @@ Apexvia Android app, published here as required by the Open Database License.
 
 | File | What it is |
 |---|---|
-| `assets/poi/tr-poi.json` | The dataset: 36,572 places (11,949 fuel stations, 10,909 places to stay, 13,714 cafés) |
+| `assets/poi/tr-poi.json` | The dataset: 36,833 places (11,973 fuel stations, 10,955 places to stay, 13,905 cafés) |
 | `scripts/build-poi-dataset.mjs` | The script that produces the dataset |
-| `assets/roads/tr-roads.json` | Road grid: 1,709,887 cells of about 250 m with road class and poor surface, 133,346 built-up cells, 37,596 coastal cells (within 1 km of the sea) and 249 mountain passes (missing pass elevations filled from SRTM, public domain, NASA/USGS) (OSM data as of 2026-11-24T21:21:23Z) |
+| `assets/roads/tr-roads.json` | Road grid: 1,712,031 cells of about 250 m with road class and poor surface, 133,463 built-up cells, 37,594 coastal cells (within 1 km of the sea) and 253 mountain passes (missing pass elevations filled from SRTM, public domain, NASA/USGS) (OSM data as of 2026-12-21T21:22:51Z) |
 | `scripts/roads/build_road_grid.py` | The script that produces the road grid |
 | `assets/roads/tr-border.json` | Turkey's border including territorial waters (OSM relation 174737), simplified to about 100 m; the app checks that a route does not cross into another country |
 | `scripts/roads/build_border.py` | The script that produces the border file |
@@ -20,8 +20,8 @@ Apexvia Android app, published here as required by the Open Database License.
 | `LICENSE-DATA.md` | Data licence (ODbL 1.0) |
 | `LICENSE` | Script licence (MIT) |
 
-- Generated: 2026-11-25T09:26:47.023Z
-- OpenStreetMap data as of: 2026-11-25T09:22:51Z
+- Generated: 2026-12-22T04:14:41.572Z
+- OpenStreetMap data as of: 2026-12-22T04:10:45Z
 
 ## Source
 
@@ -127,12 +127,12 @@ içinde gelen verinin birebir aynısıdır ve Açık Veritabanı Lisansı (ODbL)
 
 **İçerik**
 
-- `assets/poi/tr-poi.json`: veri dosyası. 36.572 yer (11.949 benzin istasyonu,
-  10.909 konaklama, 13.714 kafe).
+- `assets/poi/tr-poi.json`: veri dosyası. 36.833 yer (11.973 benzin istasyonu,
+  10.955 konaklama, 13.905 kafe).
 - `scripts/build-poi-dataset.mjs`: dosyayı üreten betik.
-- `assets/roads/tr-roads.json`: yol ızgarası. Yaklaşık 250 m'lik 1.709.887 hücrede yol sınıfı ve
-  kötü yüzey, 133.346 yerleşim hücresi, 37.596 sahil hücresi (denize 1 km içinde), ayrıca 249 dağ geçidi (OSM'de yüksekliği olmayan geçitlere SRTM yüksekliği; kamu malı, NASA/USGS) (OpenStreetMap
-  verisinin tarihi: 2026-11-24T21:21:23Z).
+- `assets/roads/tr-roads.json`: yol ızgarası. Yaklaşık 250 m'lik 1.712.031 hücrede yol sınıfı ve
+  kötü yüzey, 133.463 yerleşim hücresi, 37.594 sahil hücresi (denize 1 km içinde), ayrıca 253 dağ geçidi (OSM'de yüksekliği olmayan geçitlere SRTM yüksekliği; kamu malı, NASA/USGS) (OpenStreetMap
+  verisinin tarihi: 2026-12-21T21:22:51Z).
 - `scripts/roads/build_road_grid.py`: ızgarayı üreten betik.
 - `assets/roads/tr-border.json`: Türkiye sınırı, karasuları dahil (OSM ilişkisi 174737), ~100 m'ye sadeleştirilmiş; uygulama
   rotanın başka bir ülkeye geçmediğini buradan denetler.
@@ -140,7 +140,7 @@ içinde gelen verinin birebir aynısıdır ve Açık Veritabanı Lisansı (ODbL)
 - `assets/rider/tr-rider-points.json`: sürücü noktaları, motorcuların bildiği yerler (motorcu yolu, geçit, göl, park, manzara); elle seçilir,
   konum, tür ve yükseklik OSM'den, her biri OSM öğesine bağlı.
 - `LICENSE-DATA.md`: veri lisansı (ODbL 1.0). `LICENSE`: betik lisansı (MIT).
-- Üretim zamanı: 2026-11-25T09:26:47.023Z. OpenStreetMap verisinin tarihi: 2026-11-25T09:22:51Z.
+- Üretim zamanı: 2026-12-22T04:14:41.572Z. OpenStreetMap verisinin tarihi: 2026-12-22T04:10:45Z.
 
 **Kaynak ve işleme**
 
